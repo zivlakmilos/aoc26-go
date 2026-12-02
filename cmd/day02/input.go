@@ -9,4 +9,5 @@ func getTestInput() string {
 	//return `roygbv`
 	//return `vbgyor`
 	//return `vvvvvv`
+	//return `rybryb` // puzzle 02
 }

@@ -37,6 +37,37 @@ func solvePuzzle01(input string, isTest bool) {
 }
 
 func solvePuzzle02(input string, isTest bool) {
+	grid := []byte{'r', 'o', 'y', 'g', 'b', 'v'}
+	count := map[byte]int{}
+	totalCount := 0
+	pos := 0
+	res := 0
+
+	for i := range input {
+		count[input[i]]++
+		totalCount++
+	}
+
+	for totalCount > 0 {
+		for i := range len(grid) {
+			p := (pos + len(grid) - i) % 6
+			c, ok := count[grid[p]]
+			if ok && c > 0 {
+				res += len(grid) - i
+				count[grid[pos]]--
+				pos = p
+				break
+			}
+		}
+
+		totalCount--
+	}
+
+	if isTest {
+		fmt.Printf("Test Day 01 Puzzle 02: %d\n", res)
+	} else {
+		fmt.Printf("Result Day 01 Puzzle 02: %d\n", res)
+	}
 }
 
 func main() {
