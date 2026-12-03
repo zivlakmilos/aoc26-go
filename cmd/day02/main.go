@@ -30,9 +30,9 @@ func solvePuzzle01(input string, isTest bool) {
 	}
 
 	if isTest {
-		fmt.Printf("Test Day 01 Puzzle 01: %d\n", res)
+		fmt.Printf("Test Day 02 Puzzle 01: %d\n", res)
 	} else {
-		fmt.Printf("Result Day 01 Puzzle 01: %d\n", res)
+		fmt.Printf("Result Day 02 Puzzle 01: %d\n", res)
 	}
 }
 
@@ -64,9 +64,9 @@ func solvePuzzle02(input string, isTest bool) {
 	}
 
 	if isTest {
-		fmt.Printf("Test Day 01 Puzzle 02: %d\n", res)
+		fmt.Printf("Test Day 02 Puzzle 02: %d\n", res)
 	} else {
-		fmt.Printf("Result Day 01 Puzzle 02: %d\n", res)
+		fmt.Printf("Result Day 02 Puzzle 02: %d\n", res)
 	}
 }
 
