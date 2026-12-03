@@ -5,6 +5,11 @@ import (
 	"strings"
 )
 
+type Pos struct {
+	x int
+	y int
+}
+
 func parseInput(input string) [][]byte {
 	res := [][]byte{}
 
@@ -46,6 +51,62 @@ func solvePuzzle01(input string, isTest bool) {
 
 func solvePuzzle02(input string, isTest bool) {
 	res := 0
+
+	grid := parseInput(input)
+	trees := []Pos{}
+
+	for row := range grid {
+		for col := range grid {
+			if grid[row][col] == '#' {
+				trees = append(trees, Pos{
+					x: col,
+					y: row,
+				})
+			}
+		}
+	}
+
+	for i := range trees {
+		pos1 := trees[i]
+		for j := range trees {
+			if i == j {
+				continue
+			}
+			pos2 := trees[j]
+
+			dx := pos2.x - pos1.x
+			dy := pos2.y - pos1.y
+
+			pos3 := Pos{
+				x: pos2.x + dy,
+				y: pos2.y - dx,
+			}
+			pos4 := Pos{
+				x: pos1.x + dy,
+				y: pos1.y - dx,
+			}
+
+			if pos3.y < 0 || pos3.y >= len(grid) {
+				continue
+			}
+			if pos4.y < 0 || pos4.y >= len(grid) {
+				continue
+			}
+			if pos3.x < 0 || pos3.x >= len(grid[pos3.y]) {
+				continue
+			}
+			if pos4.x < 0 || pos4.x >= len(grid[pos4.y]) {
+				continue
+			}
+			if grid[pos3.y][pos3.x] != '#' || grid[pos4.y][pos4.x] != '#' {
+				continue
+			}
+
+			res++
+		}
+	}
+
+	res /= 4
 
 	if isTest {
 		fmt.Printf("Test Day 03 Puzzle 02: %d\n", res)
