@@ -56,6 +56,9 @@ func solvePuzzle01(input string, isTest bool) {
 func solvePuzzle02(input string, isTest bool) {
 	res := 0
 
+	input = strings.ReplaceAll(input, "\n", "")
+	res = findMinInstructions(input)
+
 	if isTest {
 		fmt.Printf("Test Day 04 Puzzle 02: %d\n", res)
 	} else {
