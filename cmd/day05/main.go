@@ -200,6 +200,35 @@ func performActions(actions ...Action) int {
 	return res
 }
 
+func performActionsOnValue(value int, actions ...Action) int {
+	res := value
+
+	for _, action := range actions {
+		switch action.actionType {
+		case ActionTypeDigit:
+			res *= 10
+			res += action.a
+		case ActionTypeMultiply:
+			res *= action.a
+		case ActionTypeDivide:
+			res /= action.a
+		case ActionTypeReplace:
+			tmp := fmt.Sprintf("%d", res)
+			tmp = strings.ReplaceAll(tmp, fmt.Sprintf("%d", action.a), fmt.Sprintf("%d", action.b))
+			res, _ = strconv.Atoi(tmp)
+		case ActionTypeOct:
+			octalStr := strconv.FormatInt(int64(res), 8)
+			res, _ = strconv.Atoi(octalStr)
+		case ActionTypeDelete:
+			res /= 10
+		default:
+			panic(fmt.Sprintf("error not supported action: %d", action.actionType))
+		}
+	}
+
+	return res
+}
+
 func solvePuzzle01(input string, isTest bool) {
 	res := 0
 	set := map[int]struct{}{}
@@ -231,6 +260,27 @@ func solvePuzzle01(input string, isTest bool) {
 
 func solvePuzzle02(input string, isTest bool) {
 	res := 0
+
+	actions := parseInput(input)
+	visited := [10000]bool{}
+	queue := []int{0}
+
+	for len(queue) > 0 {
+		v := queue[0]
+		queue = queue[1:]
+		res += v
+
+		for _, action := range actions {
+			next := performActionsOnValue(v, action)
+			if next > 9999 {
+				continue
+			}
+			if !visited[next] {
+				visited[next] = true
+				queue = append(queue, next)
+			}
+		}
+	}
 
 	if isTest {
 		fmt.Printf("Test Day 05 Puzzle 02: %d\n", res)
