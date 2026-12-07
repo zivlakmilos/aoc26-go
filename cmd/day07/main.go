@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 )
@@ -138,6 +139,88 @@ func parseInput(input string) map[string]*Point {
 	return res
 }
 
+func parseCoords(s string) (float64, float64) {
+	coords := strings.Split(s, ",")
+	x, _ := strconv.Atoi(coords[0])
+	y, _ := strconv.Atoi(coords[1])
+	return float64(x), float64(y)
+}
+
+func parseRows(input string) []map[string]float64 {
+	rows := []map[string]float64{}
+
+	for line := range strings.SplitSeq(input, "\n") {
+		cols := strings.Split(line, " ")
+		row := map[string]float64{}
+
+		switch cols[2] {
+		case "at":
+			row[cols[0]] += 1
+			row["=x"], row["=y"] = parseCoords(cols[3])
+		case "between":
+			row[cols[0]] += 2
+			row[cols[3]] -= 1
+			row[cols[5]] -= 1
+		default:
+			row[cols[0]] += 1
+			row[cols[4]] -= 1
+			row["=x"], row["=y"] = parseCoords(cols[2])
+		}
+
+		rows = append(rows, row)
+	}
+
+	return rows
+}
+
+func solve(rows []map[string]float64, target string) (int, int, bool) {
+	for i, row := range rows {
+		pivot := ""
+		for name := range row {
+			if name[0] != '=' {
+				pivot = name
+				break
+			}
+		}
+		if pivot == "" {
+			continue
+		}
+
+		p := row[pivot]
+		for name := range row {
+			row[name] /= p
+		}
+
+		for j, other := range rows {
+			f, ok := other[pivot]
+			if j == i || !ok {
+				continue
+			}
+			for name, v := range row {
+				other[name] -= f * v
+				if math.Abs(other[name]) < 1e-9 {
+					delete(other, name)
+				}
+			}
+		}
+	}
+
+	for _, row := range rows {
+		_, ok := row[target]
+		unknowns := len(row)
+		for _, k := range []string{"=x", "=y"} {
+			if _, has := row[k]; has {
+				unknowns--
+			}
+		}
+		if ok && unknowns == 1 {
+			return int(math.Round(row["=x"])), int(math.Round(row["=y"])), true
+		}
+	}
+
+	return 0, 0, false
+}
+
 func solvePuzzle01(input string, isTest bool) {
 	res := &Point{}
 
@@ -152,12 +235,12 @@ func solvePuzzle01(input string, isTest bool) {
 }
 
 func solvePuzzle02(input string, isTest bool) {
-	res := Point{}
+	x, y, _ := solve(parseRows(input), "X")
 
 	if isTest {
-		fmt.Printf("Test Day 07 Puzzle 02: %d,%d\n", res.x, res.y)
+		fmt.Printf("Test Day 07 Puzzle 02: N/A\n")
 	} else {
-		fmt.Printf("Result Day 07 Puzzle 02: %d,%d\n", res.x, res.y)
+		fmt.Printf("Result Day 07 Puzzle 02: %d,%d\n", x, y)
 	}
 }
 
