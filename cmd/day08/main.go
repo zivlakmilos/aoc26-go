@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 )
@@ -39,6 +40,23 @@ func extendString(seed string, length int) string {
 	return sb.String()
 }
 
+func charAt(seed string, p int) byte {
+	l := len(seed)
+	for p >= l {
+		q := p - l
+		n := int((1 + math.Sqrt(float64(1+8*q))) / 2)
+		for n*(n-1)/2 > q {
+			n--
+		}
+		for (n+1)*n/2 <= q {
+			n++
+		}
+		k := q - n*(n-1)/2
+		p = 2*n - 2 - k
+	}
+	return seed[p]
+}
+
 func solvePuzzle01(input string, isTest bool) {
 	res := ""
 
@@ -54,12 +72,20 @@ func solvePuzzle01(input string, isTest bool) {
 }
 
 func solvePuzzle02(input string, isTest bool) {
-	res := 0
+	res := ""
+
+	seed, start, length := parseInput(input)
+	start += 100000000000000
+	b := make([]byte, length)
+	for i := range b {
+		b[i] = charAt(seed, start-1+i)
+	}
+	res = string(b)
 
 	if isTest {
-		fmt.Printf("Test Day 08 Puzzle 02: %d\n", res)
+		fmt.Printf("Test Day 08 Puzzle 02: %s\n", res)
 	} else {
-		fmt.Printf("Result Day 08 Puzzle 02: %d\n", res)
+		fmt.Printf("Result Day 08 Puzzle 02: %s\n", res)
 	}
 }
 
