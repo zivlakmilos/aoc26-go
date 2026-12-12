@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -92,6 +93,65 @@ func calculateProgram(program string, acc int) int {
 	return res
 }
 
+type Interval struct {
+	lo int
+	hi int
+}
+
+func countInputs(program string, target int) int {
+	lines := strings.Split(program, "\n")
+	values := []Interval{{target, target}}
+
+	for _, line := range slices.Backward(lines) {
+		var c, limit int
+		lo, hi := -1<<60, 1<<60
+		instruction, condition, _ := strings.Cut(line, " if ")
+		isAdd := strings.HasPrefix(instruction, "acc = acc + ")
+		if isAdd {
+			fmt.Sscanf(instruction, "acc = acc + %d", &c)
+		} else {
+			fmt.Sscanf(instruction, "acc = %d - acc", &c)
+		}
+		if _, err := fmt.Sscanf(condition, "acc < %d", &limit); err == nil {
+			hi = limit - 1
+		} else if _, err := fmt.Sscanf(condition, "acc > %d", &limit); err == nil {
+			lo = limit + 1
+		}
+
+		prev := []Interval{}
+		for _, v := range values {
+			from, to := v.lo-c, v.hi-c
+			if !isAdd {
+				from, to = c-v.hi, c-v.lo
+			}
+			prev = append(prev, Interval{max(from, lo), min(to, hi)})
+
+			prev = append(prev, Interval{v.lo, min(v.hi, lo-1)})
+			prev = append(prev, Interval{max(v.lo, hi+1), v.hi})
+		}
+
+		slices.SortFunc(prev, func(a, b Interval) int { return a.lo - b.lo })
+		values = values[:0]
+		for _, v := range prev {
+			if v.lo > v.hi {
+				continue
+			}
+			if n := len(values); n > 0 && v.lo <= values[n-1].hi+1 {
+				values[n-1].hi = max(values[n-1].hi, v.hi)
+			} else {
+				values = append(values, v)
+			}
+		}
+	}
+
+	res := 0
+	for _, v := range values {
+		res += v.hi - v.lo + 1
+	}
+
+	return res
+}
+
 func solvePuzzle01(input string, isTest bool) {
 	res := 0
 
@@ -106,6 +166,8 @@ func solvePuzzle01(input string, isTest bool) {
 
 func solvePuzzle02(input string, isTest bool) {
 	res := 0
+
+	res = countInputs(input, 2026)
 
 	if isTest {
 		fmt.Printf("Test Day 11 Puzzle 02: %d\n", res)
